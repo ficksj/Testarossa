@@ -76,15 +76,13 @@ async def main():
     await bot.delete_webhook(drop_pending_updates=True)
 
     ad_monitor_task = asyncio.create_task(start_ad_monitor_worker(bot, interval_seconds=900))
-    pc_worker_task = asyncio.create_task(start_pc_background_worker(interval_seconds=2700))
 
     try:
         try:
             await dp.start_polling(bot)
         finally:
-            for t in (ad_monitor_task, pc_worker_task):
-                t.cancel()
-            await asyncio.gather(ad_monitor_task, pc_worker_task, return_exceptions=True)
+            ad_monitor_task.cancel()
+            await asyncio.gather(ad_monitor_task, return_exceptions=True)
     finally:
         await bot.session.close()
 
